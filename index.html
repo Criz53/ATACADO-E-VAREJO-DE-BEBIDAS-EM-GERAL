@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#000">
+<title>Atacado e Varejo de Bebidas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111;color:#111;font-family:Arial,sans-serif}
+.app{max-width:480px;margin:auto;min-height:100vh;background:#fff;position:relative;padding-bottom:72px}
+.header{height:72px;background:#050505;color:#ffd21a;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 45px;font-weight:900;font-size:15px;line-height:1.1;position:sticky;top:0;z-index:5}
+.back,.bell{position:absolute;background:none!important;color:#ffd21a!important;width:auto!important;border:0;top:18px;font-size:25px;padding:0!important;margin:0!important}.back{left:15px}.bell{right:15px}
+.page{display:none;padding:16px}.page.active{display:block}
+h2{font-size:20px;margin:0 0 14px}.month{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px}
+.yellow{background:#ffc915;border-radius:14px;padding:12px;margin-bottom:12px}.black{background:#050505;color:#fff;border-radius:10px;padding:13px}.black small{display:block;color:#ddd}.money{font-size:29px;color:#ffd21a;font-weight:900;margin-top:3px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{border:1px solid #ddd;border-radius:10px;padding:12px;background:#fff}.stat b{display:block;font-size:18px;margin-top:5px}
+.card{border:1px solid #ddd;border-radius:10px;padding:13px;margin-bottom:12px}.row{display:flex;justify-content:space-between;gap:8px;padding:11px 0;border-bottom:1px solid #eee;font-size:13px}.row:last-child{border:0}
+input,select{width:100%;padding:13px;border:1px solid #d5d5d5;border-radius:8px;margin:6px 0 12px;font-size:15px}
+label{font-weight:bold;font-size:14px}button.main{width:100%;border:0;border-radius:8px;background:#ffc915;color:#111;padding:14px;font-weight:900;font-size:15px}
+button.red{background:#fee2e2;color:#b00000;border:0;border-radius:8px;padding:8px 10px;font-weight:bold}
+.menuitem{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #ddd;border-radius:10px;margin-bottom:9px}.icon{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:#ffc915}.menuitem h3{margin:0;font-size:15px}.menuitem p{margin:4px 0 0;color:#777;font-size:12px}
+.chart{height:170px;border:1px solid #ddd;border-radius:9px;margin-top:12px;padding:10px;position:relative;overflow:hidden}.line{position:absolute;left:10px;right:10px;bottom:35px;height:90px;border-bottom:2px solid #29933d;transform:skewY(-10deg)}.chart:before{content:"6.000    4.500    3.000    1.500    0";position:absolute;left:5px;top:20px;color:#777;font-size:9px;white-space:pre}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);height:70px;background:#050505;display:grid;grid-template-columns:repeat(6,1fr);z-index:10}
+nav button{background:none;border:0;color:#aaa;font-size:10px;padding:5px 1px}nav button span{display:block;font-size:20px;margin-bottom:3px}nav button.active{color:#ffd21a}
+.search{border:1px solid #ddd;border-radius:9px;padding:11px;margin-bottom:10px;width:100%}
+.note{background:#fff7d6;border:1px solid #f2d875;padding:12px;border-radius:8px;font-size:12px;color:#66520a}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="header"><button class="back" onclick="go('inicio')">‹</button>ATACADO E VAREJO<br>DE BEBIDAS EM GERAL<button class="bell">♟</button></header>
+
+<section id="inicio" class="page active">
+<h2>Resumo do Mês</h2><div class="month"><b id="mes"></b><span>▣</span></div>
+<div class="yellow"><div class="black"><small>Total de Ganhos</small><div class="money" id="homeTotal">R$ 0,00</div></div>
+<div class="grid" style="margin-top:9px"><div class="stat"><small>Total de Vendas</small><b id="homeQtd">0</b></div><div class="stat"><small>Ticket Médio</small><b id="homeMedia">R$ 0,00</b></div></div></div>
+<div class="card"><b>Últimas Vendas</b><span style="float:right;font-size:12px">Ver todas</span><div id="ultimas"></div></div>
+</section>
+
+<section id="adicionar" class="page">
+<h2>🛒 Adicionar Nova Venda</h2><div class="card">
+<label>Nome do Produto</label><input id="produto" placeholder="Ex: Cerveja Skol 600ml">
+<label>Preço (R$)</label><input id="preco" type="number" step="0.01" inputmode="decimal" placeholder="Ex: 10,50">
+<label>Quantidade</label><input id="qtd" type="number" min="1" value="1">
+<label>Data da Venda</label><input id="data" type="date">
+<button class="main" onclick="add()">✓ SALVAR VENDA</button></div>
+</section>
+
+<section id="vendas" class="page">
+<h2>Todas as Vendas</h2><input class="search" id="busca" oninput="renderVendas()" placeholder="Buscar produto... 🔍">
+<div class="card"><div id="lista"></div></div>
+</section>
+
+<section id="ganhos" class="page">
+<div class="month"><h2 style="margin:0">Ganhos do Mês</h2><b id="mes2"></b></div>
+<div style="text-align:center"><small>Total de Ganhos</small><div class="money" style="color:#29933d" id="gainTotal">R$ 0,00</div></div>
+<div class="grid" style="margin-top:12px"><div class="stat"><small>Total de Vendas</small><b id="gainQtd">0</b></div><div class="stat"><small>Ticket Médio</small><b id="gainMedia">R$ 0,00</b></div></div>
+<div class="card" style="margin-top:12px"><b>Evolução de Ganhos (R$)</b><div class="chart"><div class="line"></div></div></div>
+</section>
+
+<section id="gerenciar" class="page">
+<h2>Gerenciar Vendas</h2>
+<div class="menuitem"><div class="icon">🗑</div><div><h3>Excluir Venda</h3><p>Selecione e exclua vendas</p></div></div>
+<div class="menuitem" onclick="limpar()"><div class="icon">♻</div><div><h3>Limpar Todos os Registros</h3><p>Apaga todas as vendas do mês</p></div></div>
+<div class="note">⚠ Atenção: esta ação não pode ser desfeita. Faça um backup dos seus dados se necessário.</div>
+</section>
+
+<section id="config" class="page">
+<h2>⚙ Configurações</h2>
+<div class="menuitem"><div class="icon">🏪</div><div><h3>Comércio</h3><p>ATACADO E VAREJO DE BEBIDAS EM GERAL</p></div></div>
+<div class="menuitem"><div class="icon">▣</div><div><h3>Período do Mês</h3><p id="periodo"></p></div></div>
+<div class="menuitem"><div class="icon">💾</div><div><h3>Backup e Restauração</h3><p>Dados salvos neste aparelho</p></div></div>
+<div class="menuitem"><div class="icon">▤</div><div><h3>Exportar Relatório</h3><p>Gerar resumo das vendas</p></div></div>
+<div class="menuitem"><div class="icon">ⓘ</div><div><h3>Sobre o App</h3><p>Versão 1.0.0</p></div></div>
+</section>
+
+<nav>
+<button id="n-inicio" onclick="go('inicio')"><span>⌂</span>Início</button>
+<button id="n-adicionar" onclick="go('adicionar')"><span>⊞</span>Adicionar</button>
+<button id="n-vendas" onclick="go('vendas')"><span>▤</span>Vendas</button>
+<button id="n-ganhos" onclick="go('ganhos')"><span>♜</span>Ganhos</button>
+<button id="n-gerenciar" onclick="go('gerenciar')"><span>▣</span>Gerenciar</button>
+<button id="n-config" onclick="go('config')"><span>⚙</span>Ajustes</button>
+</nav>
+</div>
+<script>
+const KEY='bebidas_app_visual';let vendas=JSON.parse(localStorage.getItem(KEY)||'[]');
+const R$=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const hoje=new Date();document.getElementById('data').value=hoje.toISOString().slice(0,10);
+const mes=hoje.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});document.getElementById('mes').textContent=mes;document.getElementById('mes2').textContent=mes;document.getElementById('periodo').textContent=mes;
+function save(){localStorage.setItem(KEY,JSON.stringify(vendas))}
+function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));document.getElementById('n-'+id).classList.add('active');render()}
+function add(){let p=document.getElementById('produto').value.trim(),pre=+document.getElementById('preco').value,q=Math.max(1,+document.getElementById('qtd').value||1),d=document.getElementById('data').value;if(!p||pre<=0){alert('Informe o produto e o preço.');return}vendas.unshift({p,pre,q,d,total:pre*q});save();document.getElementById('produto').value='';document.getElementById('preco').value='';document.getElementById('qtd').value=1;go('vendas')}
+function del(i){vendas.splice(i,1);save();render()}
+function limpar(){if(confirm('Deseja apagar todas as vendas?')){vendas=[];save();render()}}
+function esc(s){return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+function render(){let total=vendas.reduce((a,x)=>a+x.total,0),q=vendas.reduce((a,x)=>a+x.q,0),media=vendas.length?total/vendas.length:0;
+homeTotal.textContent=R$(total);homeQtd.textContent=vendas.length;homeMedia.textContent=R$(media);gainTotal.textContent=R$(total);gainQtd.textContent=vendas.length;gainMedia.textContent=R$(media);
+ultimas.innerHTML=vendas.slice(0,4).map(x=>`<div class="row"><span>${esc(x.d.split('-').reverse().join('/'))} – ${esc(x.p)}</span><b style="color:#16852e">${R$(x.total)}</b></div>`).join('')||'<div class="empty">Nenhuma venda registrada.</div>';renderVendas()}
+function renderVendas(){let b=(document.getElementById('busca')?.value||'').toLowerCase(),arr=vendas.filter(x=>x.p.toLowerCase().includes(b));lista.innerHTML=arr.map(x=>{let i=vendas.indexOf(x);return `<div class="row"><span>${esc(x.d.split('-').reverse().join('/'))}<br>${esc(x.p)} × ${x.q}</span><span><b style="color:#16852e">${R$(x.total)}</b><br><button class="red" onclick="del(${i})">🗑</button></span></div>`}).join('')||'<div class="empty">Nenhuma venda encontrada.</div>'}
+render();go('inicio');
+</script>
+</body></html>
